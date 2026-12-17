@@ -28,7 +28,9 @@ things a static rule engine cannot decide:
 
 These checks look at no more than the first :data:`_MAX_ELEMENTS`
 visible focusable elements; :func:`check_coverage` reports when a page
-has more, so a capped check is never mistaken for a full one.
+has more, so a capped check is never mistaken for a full one. The trap
+check stops after :data:`_MAX_TAB_PRESSES` Tab presses and notes when
+that cannot reach every element.
 
 Every criterion here is a ``partial``-tier one (see :mod:`.core`): the
 check surfaces *candidates* — an undersized target, a missing focus ring,
@@ -397,7 +399,9 @@ def check_no_keyboard_trap(
     for _ in range(presses):
         ActionChains(driver).send_keys(Keys.TAB).perform()
         sequence.append(driver.execute_script(_ACTIVE_SELECTOR_JS))
-    return evaluate_no_keyboard_trap(sequence, page_url, lang=lang)
+    return evaluate_trap_coverage(
+        count, presses, page_url, lang=lang
+    ) + evaluate_no_keyboard_trap(sequence, page_url, lang=lang)
 
 
 def evaluate_no_keyboard_trap(
@@ -444,6 +448,36 @@ def evaluate_no_keyboard_trap(
                 )
             )
     return findings
+
+
+def evaluate_trap_coverage(
+    total: int, presses: int, url: str, *, lang: str = SOURCE_LANG
+) -> list[Finding]:
+    """Note when the Tab presses could not reach every element (2.1.2, pure).
+
+    ``total`` is the page's visible focusable-element count and ``presses``
+    the number of Tab presses sent. Each press advances focus at most one
+    element, so with fewer presses than elements a trap further down is
+    missed: returns one page-level ``needs-review`` finding, else nothing.
+    """
+    if total <= presses:
+        return []
+    return [
+        Finding(
+            criterion="2.1.2",
+            severity="needs-review",
+            message=tr(
+                lang,
+                "Tab was pressed {presses} times, which cannot reach all "
+                "{total} visible focusable elements on this page. Check the "
+                "remaining elements for keyboard traps by hand.",
+                presses=presses,
+                total=total,
+            ),
+            selector=None,
+            url=url,
+        )
+    ]
 
 
 # --- Coverage of the element cap --------------------------------------------
@@ -536,6 +570,7 @@ __all__ = [
     "evaluate_focus_visible",
     "evaluate_no_keyboard_trap",
     "evaluate_tab_order",
+    "evaluate_trap_coverage",
     "evaluate_target_size",
     "run_all",
 ]

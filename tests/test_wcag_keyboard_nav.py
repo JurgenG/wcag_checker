@@ -27,6 +27,7 @@ from __future__ import annotations
 
 from leak_inspector.wcag.keyboard_nav import (
     evaluate_coverage,
+    evaluate_trap_coverage,
     MIN_TARGET_PX,
     evaluate_focus_visible,
     evaluate_no_keyboard_trap,
@@ -182,6 +183,14 @@ class TestCoverage:
     def test_dutch(self) -> None:
         (first, *_) = evaluate_coverage(500, "u", lang="nl")
         assert first.message.startswith("Alleen de eerste 400 van de 500")
+
+    def test_good_trap_presses_reach_every_element(self) -> None:
+        assert evaluate_trap_coverage(60, 60, "u") == []
+
+    def test_bad_trap_presses_stop_short(self) -> None:
+        (note,) = evaluate_trap_coverage(100, 60, "u")
+        assert note.criterion == "2.1.2" and note.severity == "needs-review"
+        assert note.selector is None and "60" in note.message and "100" in note.message
 
 
 class TestDutch:
