@@ -1,10 +1,19 @@
 # wcag-checker
 
-`wcag-checker` audits web pages for **WCAG 2.2 AA** accessibility. It opens a real Firefox window, you browse the site as a visitor would, and on any page you want checked you press **F9**. The tool audits that page exactly as it is on screen — after cookie banners, menus, logins and client-side rendering — and when you close the window it writes a report.
+`wcag-checker` audits web pages for **WCAG 2.2 AA** accessibility, in a real Firefox window that you drive yourself:
 
-Reports, checklists and terminal messages are in **Dutch** by default; add `--lang en` for English.
+1. Browse the site as a visitor would.
+2. On any page you want checked, press **F9**. The tool audits the page exactly as it is on screen — after cookie banners, menus, logins and client-side rendering.
+3. Close the window. The tool writes the report.
 
-Each report combines automated findings, screenshots of every flagged element, a coverage table for all WCAG 2.2 A + AA criteria, and a step-by-step checklist for the criteria a person has to judge. Together they form the starting point of a full accessibility review.
+Each report contains:
+
+- the automated findings, grouped by WCAG criterion;
+- a screenshot of every flagged element;
+- a coverage table for all WCAG 2.2 A + AA criteria;
+- a step-by-step checklist for the criteria a person has to judge.
+
+Together they form the starting point of a full accessibility review. Reports, checklists and terminal messages are in **Dutch** by default; add `--lang en` for English.
 
 ## Install
 
@@ -23,7 +32,10 @@ wcag-checker https://example.com
 ```
 
 1. Firefox opens on the URL. Browse the site normally.
-2. On a page you want checked, click once inside the page, then press `F9`. While the audit runs, the tab title starts with ⏳ and the terminal shows `bezig met audit van …`; when it is done the ⏳ disappears and the terminal confirms it, e.g. `geauditeerd: https://example.com/ — 12 bevinding(en)`. Repeat on as many pages as you like. If an audit fails, the terminal says so; press `F9` again.
+2. On a page you want checked, click once inside the page, then press `F9`. Repeat on as many pages as you like.
+   - While the audit runs, the tab title starts with ⏳ and the terminal shows `bezig met audit van …`.
+   - When it is done, the ⏳ disappears and the terminal confirms it, e.g. `geauditeerd: https://example.com/ — 12 bevinding(en)`.
+   - If an audit fails, the terminal says so; press `F9` again.
 3. Close the Firefox window (or press Ctrl+C in the terminal). The reports are written and the terminal lists the files.
 
 ### One page, automatically: `--once`
@@ -41,7 +53,10 @@ wcag-batch urls.txt
 wcag-batch bulk-tool/datasets/publiq/domains.csv --limit 20
 ```
 
-Audits every URL in a file, one after the other, in one Firefox window. The file contains either one URL per line, or two comma-separated columns such as `name,website` (the name then labels the site in the summary). Lines starting with `#` and blank lines are skipped. A site that cannot be reached, or does not finish loading within 30 seconds, is recorded as failed and the run continues; if Firefox itself crashes, a new one is started for the next site. Example lists are in `bulk-tool/datasets/`.
+Audits every URL in a file, one after the other, in one Firefox window.
+
+- **File format:** one URL per line, or two comma-separated columns such as `name,website` (the name then labels the site in the summary). Lines starting with `#` and blank lines are skipped. Example lists are in `bulk-tool/datasets/`.
+- **Failures:** a site that cannot be reached, or does not finish loading within 30 seconds, is recorded as failed and the run continues. If Firefox itself crashes, a new one is started for the next site.
 
 ### Options
 
@@ -60,12 +75,14 @@ Audits every URL in a file, one after the other, in one Firefox window. The file
 
 Every audit runs these checks against the live page and groups the results by WCAG success criterion:
 
-- **axe-core** with the WCAG 2.0 / 2.1 / 2.2 A and AA rules: colour contrast, page language, names/roles/values, ARIA validity, captions on native video (1.2.2), autoplaying audio (1.4.2), meta refresh (2.2.1), moving content (2.2.2), label in name (2.5.3), and more.
-- **Keyboard and focus**: visible focus indicator and focus not hidden (2.4.7 / 2.4.11), keyboard traps (2.1.2), positive `tabindex` overriding focus order (2.4.3), targets smaller than 24×24 px (2.5.8).
-- **Media**: native `<audio>` (1.2.1 transcript) and `<video>` (1.2.3 audio description), listing the caption/subtitle/description tracks found; YouTube and Vimeo embeds (1.2.2 + 1.2.3); other embedded frames (1.2.1).
-- **Review pointers** for criteria a person must judge, pointing at the exact elements to look at: live regions (4.1.3), password fields and CAPTCHAs (3.3.8), search / navigation / sitemap (2.4.5), help and contact links (3.2.6).
-- **Descriptive text**: generic link text such as "click here" or "read more" (2.4.4), empty headings (2.4.6).
-- **Reflow**: horizontal scrolling at a 320 px wide viewport (1.4.10).
+| Check | What it looks for | Criteria |
+| --- | --- | --- |
+| **axe-core** | The WCAG 2.0 / 2.1 / 2.2 A and AA rules: colour contrast, page language, names/roles/values, ARIA validity, captions on native video, autoplaying audio, meta refresh, moving content, label in name, and more. | many, incl. 1.2.2, 1.4.2, 2.2.1, 2.2.2, 2.5.3 |
+| **Keyboard and focus** | Visible focus indicator and focus not hidden; keyboard traps; positive `tabindex` overriding focus order; targets smaller than 24×24 px. | 2.4.7, 2.4.11, 2.1.2, 2.4.3, 2.5.8 |
+| **Media** | Native `<audio>` (transcript) and `<video>` (audio description), listing the caption/subtitle/description tracks found; YouTube and Vimeo embeds; other embedded frames. | 1.2.1, 1.2.2, 1.2.3 |
+| **Review pointers** | For criteria a person must judge, the exact elements to look at: live regions, password fields and CAPTCHAs, search / navigation / sitemap, help and contact links. | 4.1.3, 3.3.8, 2.4.5, 3.2.6 |
+| **Descriptive text** | Generic link text such as "click here" or "read more"; empty headings. | 2.4.4, 2.4.6 |
+| **Reflow** | Horizontal scrolling at a 320 px wide viewport. | 1.4.10 |
 
 Every report also contains a **reading view**: the page's content and accessible names in source order, roughly the way a screen reader or text-only browser reads it, with unnamed elements marked. It helps a reviewer judge reading order and naming.
 
@@ -131,7 +148,9 @@ Every WCAG 2.2 success criterion has a coverage tier:
 - **partial** — the tool flags candidates and a person confirms (e.g. link text, reflow, focus order, target size).
 - **manual** — a person decides, guided by the checklist and any review pointers (e.g. whether alt text is meaningful, error-message quality).
 
-Of the 55 level A + AA criteria, 9 are full, 22 partial and 24 manual. The coverage table in each report shows, per criterion, the number of findings, *no automated finding*, or *needs manual review*. A WCAG 2.2 AA conformance claim combines the automated findings with the completed manual checklist. See [docs/COVERAGE.md](docs/COVERAGE.md) for the full breakdown.
+Of the 55 level A + AA criteria, 9 are full, 22 partial and 24 manual.
+
+The coverage table in each report shows, per criterion, the number of findings, *no automated finding*, or *needs manual review*. A clean automated run is not WCAG conformance: a WCAG 2.2 AA conformance claim combines the automated findings with the completed manual checklist. See [docs/COVERAGE.md](docs/COVERAGE.md) for the full breakdown.
 
 ## License
 
