@@ -80,7 +80,7 @@ Every report also contains a **reading view**: the page's content and accessible
 
 ## Output
 
-`wcag-checker` writes into a folder per website inside `--out`, e.g. `reports/example.com/`. Every filename starts with the date and time of the run (`202611041530_report.html`), so repeated audits of the same site sit side by side.
+`wcag-checker` writes into a folder per website inside `--out`, e.g. `reports/example.com/`. Every filename starts with the date and time of the run (`20261104153012_report.html`), so repeated audits of the same site sit side by side.
 
 `--format` chooses the report formats (comma-separated, e.g. `--format html,jira-tickets`):
 

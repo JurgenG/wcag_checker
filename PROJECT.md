@@ -37,7 +37,7 @@ Only the findings, screenshots and reading view are stored.
    and the session continues; earlier results are kept.
 4. Closing the Firefox window (or pressing Ctrl+C in the terminal) ends
    the session; the reports are written
-   to `<out>/<host>/` with a `YYYYMMDDHHMM_` prefix on each filename.
+   to `<out>/<host>/` with a `YYYYMMDDHHMMSS_` prefix on each filename.
 
 `--once` runs steps 1, 3 and 4 automatically for a single page, after
 waiting for the page to settle. `wcag-batch` does the same for every URL
