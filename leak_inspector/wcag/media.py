@@ -35,8 +35,8 @@ found* and *what it could not audit*:
   cross-origin frame this tool cannot read. Flagged ``needs-review`` for
   captions (**1.2.2**) and audio description (**1.2.3**) so a human
   verifies them.
-* **Any other ``<iframe>``** — reported as embedded content that could not
-  be audited: if it hosts time-based media the 1.2.x criteria apply, so it
+* **Any other visible ``<iframe>``** — reported as embedded content that
+  could not be audited: if it hosts time-based media the 1.2.x criteria apply, so it
   is flagged ``needs-review`` (**1.2.1**) for a human to classify (or mark
   N/A).
 
@@ -70,7 +70,7 @@ _SUBTITLES_KIND = "subtitles"
 _DESCRIPTIONS_KIND = "descriptions"
 
 #: Injected gatherer: inventory native ``<audio>``/``<video>`` (with their
-#: ``<track>`` kinds) and every ``<iframe>`` (with its ``src``/``title``).
+#: ``<track>`` kinds) and every visible ``<iframe>`` (with its ``src``/``title``).
 #: Read-only. ``arguments[0]`` is the cap on total elements collected.
 _MEDIA_JS = r"""
 const MAX = arguments[0];
@@ -106,9 +106,15 @@ for(let i=0;i<media.length && out.length<MAX;i++){
   out.push({type:'media', tag: el.tagName.toLowerCase(),
             selector: cssPath(el), tracks: tracks(el)});
 }
+// Hidden and 1x1 frames (trackers, ad scripts) present no media to a visitor.
+function shown(el){
+  const r=el.getBoundingClientRect();
+  return r.width>1 && r.height>1 && getComputedStyle(el).visibility!=='hidden';
+}
 const frames=document.querySelectorAll('iframe');
 for(let i=0;i<frames.length && out.length<MAX;i++){
   const el=frames[i];
+  if(!shown(el)) continue;
   out.push({type:'iframe', selector: cssPath(el),
             src: el.getAttribute('src')||'', title: el.getAttribute('title')||''});
 }
