@@ -102,7 +102,8 @@ for(const el of document.querySelectorAll('a[href]')){
   }
 }
 
-const help=[]; const helpRe=/\b(help|contact|support|faq)\b/i;
+// Also Dutch, French and German: an English-only match misses help on most Belgian sites.
+const help=[]; const helpRe=/\b(help|contact|support|faq|hulp|veelgestelde vragen|klantendienst|contacteer|aide|contactez|nous contacter|hilfe|kontakt)\b/i;
 for(const el of document.querySelectorAll('a[href]')){
   const href=(el.getAttribute('href')||'').toLowerCase();
   if(helpRe.test(href) || helpRe.test(txt(el))){
