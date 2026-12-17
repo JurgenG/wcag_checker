@@ -127,6 +127,16 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 2
 
+    if args.limit is not None and args.limit <= 0:
+        print(
+            tr(
+                lang,
+                "Invalid --limit {value}: must be a positive number",
+                value=repr(args.limit),
+            )
+        )
+        return 2
+
     urls = batch.read_urls(args.urls_file)
     planned = len(urls) if args.limit is None else min(len(urls), args.limit)
     print(

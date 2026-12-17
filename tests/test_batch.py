@@ -386,3 +386,9 @@ class TestBatchCli:
         from leak_inspector import cli_batch
 
         assert cli_batch.main([str(tmp_path / "x.txt"), "--format", "pdf"]) == 2
+
+    def test_limit_below_one_is_rejected(self, tmp_path) -> None:
+        from leak_inspector import cli_batch
+
+        for limit in ("0", "-1"):
+            assert cli_batch.main([str(tmp_path / "x.txt"), "--limit", limit]) == 2
