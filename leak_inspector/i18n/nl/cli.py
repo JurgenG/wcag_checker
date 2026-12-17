@@ -88,6 +88,9 @@ MESSAGES: dict[str, str] = {
     "Invalid --width {value}: must be a positive number of pixels": (
         "Ongeldige --width {value}: moet een positief aantal pixels zijn"
     ),
+    "Invalid --limit {value}: must be a positive number": (
+        "Ongeldige --limit {value}: moet een positief getal zijn"
+    ),
     "Invalid --hotkey {value}: {reason}": "Ongeldige --hotkey {value}: {reason}",
     (
         "Opening Firefox. Browse to a page you want checked, click into the "
