@@ -94,7 +94,7 @@ const search=take('input[type=search], [role=search]').map(el=>({selector:cssPat
 const navs=take('nav, [role=navigation]').map(el=>({selector:cssPath(el)}));
 
 const sitemap=[];
-for(const el of take('a[href]')){
+for(const el of document.querySelectorAll('a[href]')){
   const href=(el.getAttribute('href')||'').toLowerCase();
   if(href.includes('sitemap') || /\bsite ?map\b/i.test(txt(el))){
     sitemap.push({selector:cssPath(el), text:txt(el)});
@@ -103,7 +103,7 @@ for(const el of take('a[href]')){
 }
 
 const help=[]; const helpRe=/\b(help|contact|support|faq)\b/i;
-for(const el of take('a[href]')){
+for(const el of document.querySelectorAll('a[href]')){
   const href=(el.getAttribute('href')||'').toLowerCase();
   if(helpRe.test(href) || helpRe.test(txt(el))){
     help.push({selector:cssPath(el), text:txt(el)});
