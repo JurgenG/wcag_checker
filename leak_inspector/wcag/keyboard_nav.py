@@ -55,7 +55,7 @@ from __future__ import annotations
 from typing import Any
 
 from ..i18n import SOURCE_LANG, tr
-from .core import Finding
+from .core import CSS_PATH_JS, Finding
 
 #: WCAG 2.2 minimum target size in CSS pixels (2.5.8).
 MIN_TARGET_PX = 24
@@ -87,7 +87,7 @@ _MAX_TAB_PRESSES = 60
 # visibility test, and a compact CSS-path builder so findings carry a
 # selector that matches the one axe-core-style tooling would report.
 
-_JS_HELPERS = r"""
+_JS_HELPERS = CSS_PATH_JS + r"""
 const FOCUSABLE = 'a[href],area[href],button:not([disabled]),' +
   'input:not([disabled]):not([type=hidden]),select:not([disabled]),' +
   'textarea:not([disabled]),[tabindex]:not([tabindex="-1"]),' +
@@ -96,26 +96,6 @@ function isVisible(el){
   if(!el.getClientRects().length) return false;
   const s=getComputedStyle(el);
   return s.visibility!=='hidden' && s.display!=='none';
-}
-function cssPath(el){
-  if(!el || el.nodeType!==1) return null;
-  if(el.id) return '#'+CSS.escape(el.id);
-  const parts=[];
-  while(el && el.nodeType===1 && el!==document.documentElement){
-    let sel=el.tagName.toLowerCase();
-    if(el.classList.length){
-      sel += '.'+Array.from(el.classList).slice(0,2)
-        .map(c=>CSS.escape(c)).join('.');
-    }
-    const parent=el.parentNode;
-    if(parent){
-      const sibs=Array.from(parent.children).filter(c=>c.tagName===el.tagName);
-      if(sibs.length>1) sel += ':nth-of-type('+(sibs.indexOf(el)+1)+')';
-    }
-    parts.unshift(sel);
-    el=parent;
-  }
-  return parts.join(' > ');
 }
 function focusable(){
   return Array.from(document.querySelectorAll(FOCUSABLE))

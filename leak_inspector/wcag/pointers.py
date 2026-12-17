@@ -52,7 +52,7 @@ from __future__ import annotations
 from typing import Any
 
 from ..i18n import SOURCE_LANG, tr
-from .core import Finding
+from .core import CSS_PATH_JS, Finding
 
 #: Cap on how many elements of each kind one page is inspected for, so a
 #: pathological page cannot produce an unbounded number of findings.
@@ -60,24 +60,8 @@ _MAX_PER_KIND = 25
 
 #: Injected gatherer: locate the elements each covered criterion hinges on
 #: and return them grouped by kind. Read-only. ``arguments[0]`` is the cap.
-_POINTERS_JS = r"""
+_POINTERS_JS = CSS_PATH_JS + r"""
 const MAX = arguments[0];
-function cssPath(el){
-  if(!el || el.nodeType!==1) return null;
-  if(el.id) return '#'+CSS.escape(el.id);
-  const parts=[];
-  while(el && el.nodeType===1 && el!==document.documentElement){
-    let sel=el.tagName.toLowerCase();
-    const parent=el.parentNode;
-    if(parent){
-      const sibs=Array.from(parent.children).filter(c=>c.tagName===el.tagName);
-      if(sibs.length>1) sel += ':nth-of-type('+(sibs.indexOf(el)+1)+')';
-    }
-    parts.unshift(sel);
-    el=parent;
-  }
-  return parts.join(' > ');
-}
 function txt(el){ return (el.textContent||'').trim().replace(/\s+/g,' ').slice(0,80); }
 function take(sel){
   const out=[]; const nodes=document.querySelectorAll(sel);

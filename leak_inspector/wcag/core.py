@@ -236,6 +236,27 @@ WCAG_22_CRITERIA_COUNT = 86
 #: Registry indexed by criterion id for O(1) lookup.
 CRITERIA_BY_ID: dict[str, WcagCriterion] = {c.id: c for c in CRITERIA_REGISTRY}
 
+#: ``cssPath(el)`` for the injected gatherers. One copy, so the same element
+#: gets the same selector in every check and screenshots dedupe.
+CSS_PATH_JS = r"""
+function cssPath(el){
+  if(!el || el.nodeType!==1) return null;
+  if(el.id) return '#'+CSS.escape(el.id);
+  const parts=[];
+  while(el && el.nodeType===1 && el!==document.documentElement){
+    let sel=el.tagName.toLowerCase();
+    const parent=el.parentNode;
+    if(parent){
+      const sibs=Array.from(parent.children).filter(c=>c.tagName===el.tagName);
+      if(sibs.length>1) sel += ':nth-of-type('+(sibs.indexOf(el)+1)+')';
+    }
+    parts.unshift(sel);
+    el=parent;
+  }
+  return parts.join(' > ');
+}
+"""
+
 
 def criterion(criterion_id: str) -> WcagCriterion | None:
     """Return the :class:`WcagCriterion` for ``criterion_id``, or ``None``.
@@ -251,6 +272,7 @@ __all__ = [
     "Automatable",
     "CRITERIA_BY_ID",
     "CRITERIA_REGISTRY",
+    "CSS_PATH_JS",
     "Finding",
     "Level",
     "Severity",
