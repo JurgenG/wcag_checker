@@ -24,7 +24,7 @@ axe-core plus the keyboard/focus, media, and reflow checks — accumulating
 findings across every page the operator marks. When the window closes, it
 writes the report (JSON + text + Markdown + HTML) and the manual-review
 checklist into a per-domain subdirectory of the output directory
-(``<out>/<host>/``), with a ``YYYYMMDDHHMM_`` timestamp on each filename so
+(``<out>/<host>/``), with a ``YYYYMMDDHHMMSS_`` timestamp on each filename so
 repeated audits of the same site do not overwrite one another.
 
 The hotkey is detected by polling: each loop tick runs one script per
@@ -138,13 +138,13 @@ def domain_slug(url: str) -> str:
 
 
 def _report_prefix() -> str:
-    """Return a per-run report-filename prefix, e.g. ``202607300858_``.
+    """Return a per-run report-filename prefix, e.g. ``20260730085812_``.
 
-    A local-time ``YYYYMMDDHHMM`` stamp (plus a trailing underscore) so each
+    A local-time ``YYYYMMDDHHMMSS`` stamp (plus a trailing underscore) so each
     run's reports sit beside earlier runs' in the same domain folder instead
     of overwriting them. Impure: reads the wall clock.
     """
-    return datetime.now().strftime("%Y%m%d%H%M") + "_"
+    return datetime.now().strftime("%Y%m%d%H%M%S") + "_"
 
 
 def parse_formats(spec: str) -> tuple[str, ...]:
@@ -268,7 +268,7 @@ def run_session(
 
     Reports are written into a per-domain subdirectory of ``output_dir``
     (named after the starting URL's host, e.g. ``reports/belibre.be/``) with
-    a ``YYYYMMDDHHMM_`` timestamp prefix on each filename, so repeated audits
+    a ``YYYYMMDDHHMMSS_`` timestamp prefix on each filename, so repeated audits
     of the same site accumulate side by side instead of overwriting.
     ``SessionResult.output_dir`` is that subdirectory.
     """
@@ -350,7 +350,7 @@ def run_once(
 
     Reports are written into a per-domain subdirectory of ``output_dir``
     (named after ``target_url``'s host, e.g. ``reports/belibre.be/``) with a
-    ``YYYYMMDDHHMM_`` timestamp prefix on each filename, so repeated audits
+    ``YYYYMMDDHHMMSS_`` timestamp prefix on each filename, so repeated audits
     accumulate side by side. ``SessionResult.output_dir`` is that
     subdirectory.
     """
@@ -498,7 +498,7 @@ def write_reports(
     see :mod:`.wcag.text_view`) are embedded into every written report as a
     *Reading view* section. ``filename_prefix`` is prepended to every
     written basename (the report files, the ``jira/`` folder, and the
-    checklist) — e.g. ``"202607300858_"`` — so successive runs into the same
+    checklist) — e.g. ``"20260730085812_"`` — so successive runs into the same
     directory are kept side by side rather than overwriting each other;
     the default empty prefix keeps the plain names. Screenshot links are
     unaffected: they are relative to the report's own directory. ``lang``
