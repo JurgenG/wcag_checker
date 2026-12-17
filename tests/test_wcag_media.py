@@ -93,6 +93,11 @@ class TestEmbeds:
             assert [f.criterion for f in out] == ["1.2.2", "1.2.3"]
             assert all("YouTube" in f.message for f in out)
 
+    def test_lookalike_hosts_are_not_providers(self) -> None:
+        for src in ("https://notyoutube.com/embed/x", "https://fakevimeo.com/v/1"):
+            out = evaluate_media([_iframe(src)], "u")
+            assert [f.criterion for f in out] == ["1.2.1"]
+
     def test_other_iframe_flagged_for_manual_review_under_1_2_1(self) -> None:
         out = evaluate_media([_iframe("https://maps.example.com/x", title="Map")], "u")
         assert [f.criterion for f in out] == ["1.2.1"]
