@@ -26,6 +26,10 @@ things a static rule engine cannot decide:
 * :func:`check_tab_order` — **2.4.3 Focus Order**.
 * :func:`check_target_size` — **2.5.8 Target Size (Minimum)**.
 
+These checks look at no more than the first :data:`_MAX_ELEMENTS`
+visible focusable elements; :func:`check_coverage` reports when a page
+has more, so a capped check is never mistaken for a full one.
+
 Every criterion here is a ``partial``-tier one (see :mod:`.core`): the
 check surfaces *candidates* — an undersized target, a missing focus ring,
 a positive ``tabindex``, focus that will not advance — and emits them as
@@ -442,6 +446,64 @@ def evaluate_no_keyboard_trap(
     return findings
 
 
+# --- Coverage of the element cap --------------------------------------------
+
+_VISIBLE_TOTAL_JS = _JS_HELPERS + (
+    "return Array.from(document.querySelectorAll(FOCUSABLE))"
+    ".filter(isVisible).length;"
+)
+
+#: Criteria whose checks see only the first :data:`_MAX_ELEMENTS` elements.
+_CAPPED_CRITERIA = ("2.4.3", "2.4.7", "2.4.11", "2.5.8")
+
+
+def check_coverage(
+    driver: Any, url: str | None = None, *, lang: str = SOURCE_LANG
+) -> list[Finding]:
+    """Report when the element cap left part of the page unchecked.
+
+    Supports the honesty of **2.4.3**, **2.4.7**, **2.4.11** and **2.5.8**:
+    counts the page's visible focusable elements and, when there are more
+    than :data:`_MAX_ELEMENTS`, returns one page-level ``needs-review``
+    finding per capped criterion. Read-only.
+    """
+    page_url = url if url is not None else driver.current_url
+    total = driver.execute_script(_VISIBLE_TOTAL_JS) or 0
+    return evaluate_coverage(total, page_url, lang=lang)
+
+
+def evaluate_coverage(
+    total: int, url: str, *, lang: str = SOURCE_LANG
+) -> list[Finding]:
+    """Turn the visible focusable-element count into coverage notes (pure).
+
+    ``total`` is the number of visible focusable elements on the page.
+    Returns nothing when it is within :data:`_MAX_ELEMENTS`; otherwise one
+    ``needs-review`` finding without a selector for each criterion in
+    :data:`_CAPPED_CRITERIA`, naming how many elements were checked.
+    """
+    if total <= _MAX_ELEMENTS:
+        return []
+    message = tr(
+        lang,
+        "Only the first {checked} of {total} visible focusable elements on "
+        "this page were checked for this criterion. Check the remaining "
+        "elements by hand.",
+        checked=_MAX_ELEMENTS,
+        total=total,
+    )
+    return [
+        Finding(
+            criterion=criterion,
+            severity="needs-review",
+            message=message,
+            selector=None,
+            url=url,
+        )
+        for criterion in _CAPPED_CRITERIA
+    ]
+
+
 # --- Aggregate -------------------------------------------------------------
 
 
@@ -450,12 +512,12 @@ def run_all(
 ) -> list[Finding]:
     """Run every keyboard/focus check and return the combined findings.
 
-    Convenience for the session layer; messages are in ``lang``. Order: focus visibility/obscuring,
-    target size, focus order, keyboard trap (the trap check moves focus,
-    so it runs last).
+    Convenience for the session layer; messages are in ``lang``. Order:
+    coverage note, focus visibility/obscuring, target size, focus order,
+    keyboard trap (the trap check moves focus, so it runs last).
     """
     page_url = url if url is not None else driver.current_url
-    findings: list[Finding] = []
+    findings: list[Finding] = check_coverage(driver, page_url, lang=lang)
     findings += check_focus_visible(driver, page_url, lang=lang)
     findings += check_target_size(driver, page_url, lang=lang)
     findings += check_tab_order(driver, page_url, lang=lang)
@@ -465,10 +527,12 @@ def run_all(
 
 __all__ = [
     "MIN_TARGET_PX",
+    "check_coverage",
     "check_focus_visible",
     "check_no_keyboard_trap",
     "check_tab_order",
     "check_target_size",
+    "evaluate_coverage",
     "evaluate_focus_visible",
     "evaluate_no_keyboard_trap",
     "evaluate_tab_order",
