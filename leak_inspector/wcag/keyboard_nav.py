@@ -128,6 +128,8 @@ function snap(el){
     borderTopWidth:s.borderTopWidth,borderTopColor:s.borderTopColor,
     backgroundColor:s.backgroundColor,textDecorationLine:s.textDecorationLine};
 }
+// Unfocus the element the caller's Tab landed on, so its "before" style is unfocused.
+if(document.activeElement) document.activeElement.blur();
 const out=[];
 for(const el of focusable()){
   const before=snap(el);
@@ -163,10 +165,16 @@ def check_focus_visible(
     Supports **2.4.7 Focus Visible** and **2.4.11 Focus Not Obscured
     (Minimum)**. Focuses each visible focusable element, compares its
     computed style before/after focus, and checks whether the focused
-    element is covered by other content. Side effect: momentarily moves
-    focus across the page's focusable elements.
+    element is covered by other content. Side effect: sends one Tab
+    keystroke, then momentarily moves focus across the page's focusable
+    elements.
     """
+    from selenium.webdriver.common.action_chains import ActionChains
+    from selenium.webdriver.common.keys import Keys
+
     page_url = url if url is not None else driver.current_url
+    # After a mouse click, Firefox skips :focus-visible on script focus; a Tab restores keyboard mode.
+    ActionChains(driver).send_keys(Keys.TAB).perform()
     records = driver.execute_script(_FOCUS_VISIBLE_JS)
     return evaluate_focus_visible(records, page_url, lang=lang)
 
