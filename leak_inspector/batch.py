@@ -43,6 +43,7 @@ without a real display.
 
 from __future__ import annotations
 
+import csv
 import html
 import json
 from dataclasses import dataclass
@@ -126,7 +127,7 @@ def read_urls(path: Path | str) -> list[tuple[str | None, str]]:
         line = raw.strip()
         if not line or line.startswith("#"):
             continue
-        fields = [f.strip() for f in line.split(",")]
+        fields = [f.strip() for f in next(csv.reader([line]))]
         url_idx = next(
             (
                 i
