@@ -72,6 +72,16 @@ class TestReadUrls:
         f.write_text("https://x.be,X-town\n", encoding="utf-8")
         assert read_urls(f) == [("X-town", "https://x.be")]
 
+    def test_quoted_name_with_comma_and_quotes(self, tmp_path) -> None:
+        f = tmp_path / "schools.csv"
+        f.write_text(
+            '"Academie ""Peter Benoit"" voor Muziek, Woord",https://a.be\n',
+            encoding="utf-8",
+        )
+        assert read_urls(f) == [
+            ('Academie "Peter Benoit" voor Muziek, Woord', "https://a.be")
+        ]
+
 
 class TestSiteSlug:
     def test_host_becomes_slug(self) -> None:

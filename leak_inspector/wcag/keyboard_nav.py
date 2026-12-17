@@ -360,8 +360,12 @@ def evaluate_tab_order(
 _FOCUSABLE_COUNT_JS = _JS_HELPERS + "return focusable().length;"
 
 _ACTIVE_SELECTOR_JS = _JS_HELPERS + r"""
-const el=document.activeElement;
+let el=document.activeElement;
+// Focus inside a web component reports the host; follow it to the real element.
+while(el && el.shadowRoot && el.shadowRoot.activeElement) el=el.shadowRoot.activeElement;
 if(!el || el===document.body || el===document.documentElement) return null;
+// shortcut: focus inside a frame reads as the frame itself, so frames are not tracked; descend into same-origin frames if traps there matter.
+if(el.tagName==='IFRAME' || el.tagName==='FRAME') return null;
 return cssPath(el);
 """
 
