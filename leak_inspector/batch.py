@@ -430,9 +430,10 @@ def render_summary_markdown(
     lines.append("| " + " | ".join(tr(lang, h) for h in _SUMMARY_HEADERS) + " |")
     lines.append("| --- | --- | ---: | ---: | ---: | ---: |")
     for s in sites:
-        detail = f"<br>{s.url}" if s.name else ""
+        detail = f"<br>{_md_cell(s.url)}" if s.name else ""
+        name = _md_cell(_site_label(s))
         if s.status == "audited":
-            label = f"[{_site_label(s)}]({s.report})" if s.report else _site_label(s)
+            label = f"[{name}]({s.report})" if s.report else name
             lines.append(
                 f"| {label}{detail} "
                 f"| {tr(lang, 'audited')} "
@@ -441,10 +442,15 @@ def render_summary_markdown(
             )
         else:
             lines.append(
-                f"| {_site_label(s)}{detail} | **{tr(lang, 'failed')}**: {s.error} "
+                f"| {name}{detail} | **{tr(lang, 'failed')}**: {_md_cell(s.error or '')} "
                 "| – | – | – | – |"
             )
     return "\n".join(lines).rstrip() + "\n"
+
+
+def _md_cell(text: str) -> str:
+    """Escape ``|`` so ``text`` stays inside one Markdown table cell."""
+    return text.replace("|", "\\|")
 
 
 def render_summary_html(

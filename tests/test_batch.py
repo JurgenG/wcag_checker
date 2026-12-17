@@ -328,6 +328,16 @@ class TestSummaryRendering:
         assert "**failed**: Timeout: boom" in md
         assert "1 audited, 1 failed" in md
 
+    def test_markdown_escapes_pipes_in_cells(self) -> None:
+        sites = [
+            SiteResult("https://x.be", "x.be", "A | B", "failed",
+                       "Error: a | b", 0, 0, 0, 0),
+        ]
+        row = render_summary_markdown(sites).splitlines()[-1]
+        assert "A \\| B" in row and "a \\| b" in row
+        # 7 cell borders: an unescaped pipe in the content would add more
+        assert row.replace("\\|", "").count("|") == 7
+
     def test_json_links_only_audited_and_carries_counts(self) -> None:
         data = json.loads(render_summary_json(self._sites()))
         rows = {r["slug"]: r for r in data["sites"]}
