@@ -230,9 +230,13 @@ def _audio_finding(record: dict[str, Any], url: str, lang: str) -> Finding:
 def _provider(src: str) -> str | None:
     """Return ``"YouTube"``/``"Vimeo"`` for a known video-embed ``src``, else None."""
     host = (urlparse(src).hostname or "").lower()
-    if host.endswith(("youtube.com", "youtube-nocookie.com")) or host == "youtu.be":
+
+    def on(*domains: str) -> bool:
+        return any(host == d or host.endswith("." + d) for d in domains)
+
+    if on("youtube.com", "youtube-nocookie.com", "youtu.be"):
         return "YouTube"
-    if host == "vimeo.com" or host.endswith(".vimeo.com"):
+    if on("vimeo.com"):
         return "Vimeo"
     return None
 
