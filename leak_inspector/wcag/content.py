@@ -51,7 +51,7 @@ import re
 from typing import Any
 
 from ..i18n import SOURCE_LANG, tr
-from .core import Finding
+from .core import CSS_PATH_JS, Finding
 
 #: Normalised link phrases that do not describe a destination on their own.
 #: Compared against the link's accessible name after :func:`_normalize`
@@ -80,28 +80,7 @@ VAGUE_LINK_PHRASES = frozenset(
     }
 )
 
-#: Compact CSS-path builder shared by the injected gatherers, so findings
-#: carry a selector comparable to axe's.
-_CSS_PATH_JS = r"""
-function cssPath(el){
-  if(!el || el.nodeType!==1) return null;
-  if(el.id) return '#'+CSS.escape(el.id);
-  const parts=[];
-  while(el && el.nodeType===1 && el!==document.documentElement){
-    let sel=el.tagName.toLowerCase();
-    const parent=el.parentNode;
-    if(parent){
-      const sibs=Array.from(parent.children).filter(c=>c.tagName===el.tagName);
-      if(sibs.length>1) sel += ':nth-of-type('+(sibs.indexOf(el)+1)+')';
-    }
-    parts.unshift(sel);
-    el=parent;
-  }
-  return parts.join(' > ');
-}
-"""
-
-_LINK_JS = _CSS_PATH_JS + r"""
+_LINK_JS = CSS_PATH_JS + r"""
 const out=[];
 for(const a of Array.from(document.querySelectorAll('a[href]')).slice(0, 500)){
   let name=(a.getAttribute('aria-label')||'').trim();
@@ -111,7 +90,7 @@ for(const a of Array.from(document.querySelectorAll('a[href]')).slice(0, 500)){
 return out;
 """
 
-_HEADING_JS = _CSS_PATH_JS + r"""
+_HEADING_JS = CSS_PATH_JS + r"""
 const out=[];
 const sel='h1,h2,h3,h4,h5,h6,[role="heading"]';
 for(const h of Array.from(document.querySelectorAll(sel)).slice(0, 300)){
