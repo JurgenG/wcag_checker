@@ -32,10 +32,8 @@ lets the reviewer skip criteria that do not apply to the page.
 
 Pure and build-once/render-many, mirroring :mod:`.reporter`:
 :func:`build_checklist` selects the criteria from the registry and pairs
-them with the audited URLs; :func:`render_markdown` and
-:func:`render_json` turn that into a ``manual-checklist.md`` (each
-criterion a heading with its questions as checkboxes, per page) and a
-machine-readable form. It is **not** a test runner — it emits review
+them with the audited URLs; :func:`render_markdown` turns that into a ``manual-checklist.md`` (each
+criterion a heading with its questions as checkboxes, per page). It is **not** a test runner — it emits review
 tasks, never pass/fail results.
 
 Language: :func:`build_checklist` takes a ``lang``; the renderers write
@@ -46,7 +44,6 @@ the note, headings, criterion names and questions in it (see
 from __future__ import annotations
 
 import html
-import json
 from collections.abc import Sequence
 from dataclasses import dataclass
 
@@ -492,32 +489,6 @@ def render_html_section(checklist: ManualChecklist) -> str:
     return "".join(parts)
 
 
-def render_json(checklist: ManualChecklist) -> str:
-    """Render the checklist as a machine-readable JSON string.
-
-    Stable key order, two-space indent. Stores the criteria and routes
-    once each; the review matrix is their product.
-    """
-    lang = checklist.lang
-    payload = {
-        "lang": lang,
-        "generated_at": checklist.generated_at,
-        "note": tr(lang, NOTE),
-        "urls": list(checklist.urls),
-        "criteria": [
-            {
-                "id": c.id,
-                "name": criterion_name(lang, c.id, c.name),
-                "level": c.level,
-                "tier": c.automatable,
-                "questions": list(questions_for(c.id, lang)),
-            }
-            for c in checklist.criteria
-        ],
-    }
-    return json.dumps(payload, indent=2, ensure_ascii=False)
-
-
 __all__ = [
     "ManualChecklist",
     "NOTE",
@@ -526,7 +497,6 @@ __all__ = [
     "build_checklist",
     "questions_for",
     "render_html_section",
-    "render_json",
     "render_markdown",
     "render_markdown_section",
     "render_text_section",

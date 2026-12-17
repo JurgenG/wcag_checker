@@ -22,16 +22,12 @@ Hermetic: pure registry-derived data in, strings out. No browser.
 
 from __future__ import annotations
 
-import json
-
 from leak_inspector.wcag.manual_checklist import (
-    NOTE,
     QUESTIONS,
     SECTION_HEADING,
     build_checklist,
     questions_for,
     render_html_section,
-    render_json,
     render_markdown,
     render_markdown_section,
     render_text_section,
@@ -105,22 +101,6 @@ class TestRenderMarkdown:
         assert "## http" not in out
 
 
-class TestRenderJson:
-    def test_valid_and_structured(self) -> None:
-        data = json.loads(render_json(build_checklist(URLS, generated_at="T")))
-        assert data["generated_at"] == "T"
-        assert data["note"] == NOTE
-        assert data["urls"] == ["https://example.test/a", "https://example.test/b"]
-        assert len(data["criteria"]) == 46
-        assert {"id", "name", "level", "tier", "questions"} == set(data["criteria"][0])
-
-    def test_criteria_carry_their_questions(self) -> None:
-        data = json.loads(render_json(build_checklist(URLS)))
-        by_id = {c["id"]: c for c in data["criteria"]}
-        assert by_id["2.4.5"]["questions"] == list(QUESTIONS["2.4.5"])
-        assert all(c["questions"] for c in data["criteria"])
-
-
 class TestQuestions:
     def test_every_in_scope_criterion_has_questions(self) -> None:
         for c in build_checklist(URLS).criteria:
@@ -173,10 +153,3 @@ class TestDutch:
         en = questions_for("1.4.4")
         nl = questions_for("1.4.4", "nl")
         assert len(en) == len(nl) and en != nl
-
-    def test_json_names_and_note_are_dutch(self) -> None:
-        data = json.loads(render_json(build_checklist(["https://x/a"], lang="nl")))
-        assert data["lang"] == "nl"
-        names = {c["id"]: c["name"] for c in data["criteria"]}
-        assert names["2.4.7"] == "Focus zichtbaar"
-        assert data["note"].startswith("Over deze succescriteria")
