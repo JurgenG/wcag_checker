@@ -345,6 +345,21 @@ def _tier_counts(criteria: Sequence[WcagCriterion]) -> tuple[int, int]:
     return manual, len(criteria) - manual
 
 
+def _markdown_pages(lines: list[str], checklist: ManualChecklist, level: str) -> str:
+    """Append a ``level`` heading per page with its criteria one level deeper."""
+    lang = checklist.lang
+    if not checklist.urls:
+        lines.append(f"_{tr(lang, 'No pages were recorded to review.')}_")
+    for url in checklist.urls:
+        lines.append(f"{level} {url}")
+        lines.append("")
+        for crit in checklist.criteria:
+            lines.append(f"{level}# {_heading(crit, lang)}")
+            lines.extend(f"- [ ] {q}" for q in questions_for(crit.id, lang))
+            lines.append("")
+    return "\n".join(lines).rstrip() + "\n"
+
+
 def render_markdown(checklist: ManualChecklist) -> str:
     """Render the checklist as ``manual-checklist.md``.
 
@@ -375,19 +390,7 @@ def render_markdown(checklist: ManualChecklist) -> str:
         )
     )
     lines.append("")
-
-    if not checklist.urls:
-        lines.append(f"_{tr(lang, 'No pages were recorded to review.')}_")
-        return "\n".join(lines).rstrip() + "\n"
-
-    for url in checklist.urls:
-        lines.append(f"## {url}")
-        lines.append("")
-        for criterion in checklist.criteria:
-            lines.append(f"### {_heading(criterion, lang)}")
-            lines.extend(f"- [ ] {q}" for q in questions_for(criterion.id, lang))
-            lines.append("")
-    return "\n".join(lines).rstrip() + "\n"
+    return _markdown_pages(lines, checklist, "##")
 
 
 def _intro_line(checklist: ManualChecklist) -> str:
@@ -420,17 +423,7 @@ def render_markdown_section(checklist: ManualChecklist) -> str:
         _intro_line(checklist),
         "",
     ]
-    if not checklist.urls:
-        lines.append(f"_{tr(lang, 'No pages were recorded to review.')}_")
-        return "\n".join(lines).rstrip() + "\n"
-    for url in checklist.urls:
-        lines.append(f"### {url}")
-        lines.append("")
-        for crit in checklist.criteria:
-            lines.append(f"#### {_heading(crit, lang)}")
-            lines.extend(f"- [ ] {q}" for q in questions_for(crit.id, lang))
-            lines.append("")
-    return "\n".join(lines).rstrip() + "\n"
+    return _markdown_pages(lines, checklist, "###")
 
 
 def render_text_section(checklist: ManualChecklist) -> str:
