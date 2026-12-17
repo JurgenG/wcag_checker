@@ -26,6 +26,8 @@ the driver; these tests target the decision half (``evaluate_*``).
 from __future__ import annotations
 
 from leak_inspector.wcag.keyboard_nav import (
+    evaluate_coverage,
+    evaluate_trap_coverage,
     MIN_TARGET_PX,
     evaluate_focus_visible,
     evaluate_no_keyboard_trap,
@@ -167,6 +169,29 @@ class TestNoKeyboardTrap:
         # Focus leaving the page (None) between repeats is not a trap.
         sequence = ["#x", None, "#x", None, "#x"]
         assert evaluate_no_keyboard_trap(sequence, URL) == []
+
+class TestCoverage:
+    def test_good_within_cap_adds_nothing(self) -> None:
+        assert evaluate_coverage(400, "u") == []
+
+    def test_bad_over_cap_notes_each_capped_criterion(self) -> None:
+        out = evaluate_coverage(2187, "u")
+        assert [f.criterion for f in out] == ["2.4.3", "2.4.7", "2.4.11", "2.5.8"]
+        assert all(f.severity == "needs-review" and f.selector is None for f in out)
+        assert "first 400 of 2187" in out[0].message
+
+    def test_dutch(self) -> None:
+        (first, *_) = evaluate_coverage(500, "u", lang="nl")
+        assert first.message.startswith("Alleen de eerste 400 van de 500")
+
+    def test_good_trap_presses_reach_every_element(self) -> None:
+        assert evaluate_trap_coverage(60, 60, "u") == []
+
+    def test_bad_trap_presses_stop_short(self) -> None:
+        (note,) = evaluate_trap_coverage(100, 60, "u")
+        assert note.criterion == "2.1.2" and note.severity == "needs-review"
+        assert note.selector is None and "60" in note.message and "100" in note.message
+
 
 class TestDutch:
     """Messages render in Dutch with ``lang="nl"``; the findings are unchanged."""

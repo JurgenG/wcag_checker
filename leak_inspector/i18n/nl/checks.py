@@ -199,6 +199,20 @@ MESSAGES: dict[str, str] = {
         "content — de focus kan verborgen zijn (bv. achter een vaste "
         "kopbalk). Bevestig dat het element met focus zichtbaar blijft."
     ),
+    "Tab was pressed {presses} times, which cannot reach all "
+    "{total} visible focusable elements on this page. Check the "
+    "remaining elements for keyboard traps by hand.": (
+        "Er werd {presses} keer op Tab gedrukt; daarmee zijn niet alle "
+        "{total} zichtbare focusbare elementen op deze pagina bereikbaar. "
+        "Controleer de overige elementen handmatig op toetsenbordvallen."
+    ),
+    "Only the first {checked} of {total} visible focusable elements on "
+    "this page were checked for this criterion. Check the remaining "
+    "elements by hand.": (
+        "Alleen de eerste {checked} van de {total} zichtbare focusbare "
+        "elementen op deze pagina zijn voor dit criterium gecontroleerd. "
+        "Controleer de overige elementen handmatig."
+    ),
     "Target renders at {width}×{height} CSS px, below the "
     "{minimum}×{minimum} minimum. Confirm no spacing, inline, or "
     "equivalent-control exception applies.": (
