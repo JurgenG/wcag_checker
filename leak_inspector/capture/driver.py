@@ -27,8 +27,7 @@ Builds a Selenium :class:`Firefox` driver configured for auditing:
 * Enhanced Tracking Protection is turned off (see ``EXPOSURE_PREFS``) so
   every third-party script and embed loads and the audited page is the
   complete page, including embedded players and widgets.
-* Profile is either a freshly created temporary directory (default) or
-  an existing Firefox profile passed in via ``profile_path``.
+* Profile is a freshly created temporary directory.
 
 The launched driver is wrapped in a :class:`LaunchedDriver` that owns
 the profile lifecycle and cleans up the temp directory on close.
@@ -149,28 +148,25 @@ def _provision_firefox(lang: str = SOURCE_LANG) -> str:
 class LaunchedDriver(AbstractContextManager):
     """A running Firefox driver together with its profile lifecycle.
 
-    Use as a context manager — exiting closes the WebDriver and (if the
-    profile was created by us) removes the temporary directory.
+    Use as a context manager — exiting closes the WebDriver and removes
+    the temporary profile directory.
     """
 
     driver: Firefox
     profile_path: Path
-    profile_is_temporary: bool
 
     def __exit__(self, exc_type, exc, tb) -> None:
         self.close()
 
     def close(self) -> None:
-        """Quit the driver and (if applicable) delete the temp profile."""
+        """Quit the driver and delete the temp profile."""
         try:
             self.driver.quit()
         finally:
-            if self.profile_is_temporary:
-                shutil.rmtree(self.profile_path, ignore_errors=True)
+            shutil.rmtree(self.profile_path, ignore_errors=True)
 
 
 def launch_driver(
-    profile_path: Path | str | None = None,
     *,
     headless: bool = False,
     width: int | None = None,
@@ -178,14 +174,9 @@ def launch_driver(
 ) -> LaunchedDriver:
     """Launch Firefox with BiDi enabled and audit-friendly prefs.
 
-    ``profile_path``:
-      * ``None`` (default) — create a fresh temporary profile directory
-        that will be deleted when the returned :class:`LaunchedDriver`
-        is closed. Isolates the audit from the operator's history.
-      * Path to an existing Firefox profile — used **in place**. The
-        browsing session will mutate it (cookies, history, etc.); copy
-        the profile beforehand if that is not what you want. The path
-        must point to an existing directory.
+    Firefox runs in a fresh temporary profile directory, deleted when the
+    returned :class:`LaunchedDriver` is closed, so the audit is isolated
+    from the operator's own history.
 
     ``headless``:
       * ``False`` (default) — visible Firefox window, for interactive
@@ -203,18 +194,10 @@ def launch_driver(
     ``lang``: language of the operator messages printed to stderr.
 
     If the launch fails (Firefox cannot be provisioned or started, or the
-    resize fails), any started browser is quit and a temporary profile is
+    resize fails), any started browser is quit and the temporary profile is
     removed before the error is re-raised.
     """
-    profile_is_temporary = profile_path is None
-    if profile_is_temporary:
-        resolved_profile = Path(tempfile.mkdtemp(prefix="leak_inspector_profile_"))
-    else:
-        resolved_profile = Path(profile_path)
-        if not resolved_profile.is_dir():
-            raise FileNotFoundError(
-                f"profile path does not exist or is not a directory: {resolved_profile}"
-            )
+    resolved_profile = Path(tempfile.mkdtemp(prefix="leak_inspector_profile_"))
 
     driver = None
     try:
@@ -245,15 +228,10 @@ def launch_driver(
         # failed launch leaves Firefox running or a profile dir behind.
         if driver is not None:
             driver.quit()
-        if profile_is_temporary:
-            shutil.rmtree(resolved_profile, ignore_errors=True)
+        shutil.rmtree(resolved_profile, ignore_errors=True)
         raise
 
-    return LaunchedDriver(
-        driver=driver,
-        profile_path=resolved_profile,
-        profile_is_temporary=profile_is_temporary,
-    )
+    return LaunchedDriver(driver=driver, profile_path=resolved_profile)
 
 
 def _set_window_width(driver: Any, width: int, lang: str = SOURCE_LANG) -> None:

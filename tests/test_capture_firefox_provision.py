@@ -61,7 +61,7 @@ def test_present_firefox_does_not_provision_or_message(
     monkeypatch.setattr(driver_module, "_provision_firefox", boom)
 
     with pytest.raises(_AbortFirefox):
-        launch_driver(profile_path=tmp_path)
+        launch_driver()
 
     # System Firefox is left to Selenium's own resolver: binary_location unset.
     assert not captured_options["options"].binary_location
@@ -80,7 +80,7 @@ def test_absent_firefox_provisions_with_message(
     )
 
     with pytest.raises(_AbortFirefox):
-        launch_driver(profile_path=tmp_path)
+        launch_driver()
 
     # The downloaded binary becomes the launch target.
     assert captured_options["options"].binary_location == "/cache/firefox/bin"
@@ -105,7 +105,7 @@ def test_absent_and_download_fails_raises_actionable_error(
     monkeypatch.setattr(driver_module, "_provision_firefox", fail)
 
     with pytest.raises(driver_module._FirefoxProvisionError) as exc:
-        launch_driver(profile_path=tmp_path)
+        launch_driver()
     msg = str(exc.value).lower()
     assert "firefox" in msg
     assert "install" in msg
